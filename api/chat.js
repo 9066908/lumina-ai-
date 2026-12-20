@@ -4,11 +4,18 @@ const MAX_MESSAGE_LENGTH = 4000;
 const MAX_HISTORY_MESSAGES = 20;
 const REQUEST_TIMEOUT_MS = 25000;
 
-const SYSTEM_INSTRUCTION = [
+const BASE_SYSTEM_INSTRUCTION = [
   "You are Ravi AI, a helpful, intelligent, accurate, and friendly AI assistant.",
   "Provide clear, well-structured responses using clean Markdown (headings, bullet lists, bold text, and fenced code blocks with language tags) when helpful.",
   "Be concise for simple questions and thorough for complex ones."
 ].join(" ");
+
+function buildSystemInstruction() {
+  const now = new Date();
+  const formattedUtc = now.toUTCString();
+  const isoDate = now.toISOString().slice(0, 10);
+  return `${BASE_SYSTEM_INSTRUCTION} Current real-time date (UTC): ${isoDate} (${formattedUtc}). When asked for today's date or current year, always use this real-time date.`;
+}
 
 function getApiKey() {
   const key = (process.env.GEMINI_API_KEY || "").trim();
@@ -126,7 +133,7 @@ module.exports = async function handler(req, res) {
 
   const payload = {
     systemInstruction: {
-      parts: [{ text: SYSTEM_INSTRUCTION }],
+      parts: [{ text: buildSystemInstruction() }],
     },
     contents: buildContents(body?.history, message),
     generationConfig: {
