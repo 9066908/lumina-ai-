@@ -14,7 +14,7 @@ function buildSystemInstruction() {
   const now = new Date();
   const formattedUtc = now.toUTCString();
   const isoDate = now.toISOString().slice(0, 10);
-  return `${BASE_SYSTEM_INSTRUCTION} Current real-time date (UTC): ${isoDate} (${formattedUtc}). When asked for today's date or current year, always use this real-time date.`;
+  return `${BASE_SYSTEM_INSTRUCTION} Current real-time date (UTC): ${isoDate} (${formattedUtc}). When asked for today's date, current year, or current leaders/news/events, use this real-time date and Google Search grounding to give up-to-date answers.`;
 }
 
 function getApiKey() {
@@ -131,7 +131,7 @@ module.exports = async function handler(req, res) {
   const model = (process.env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
-  const payload = {
+  const basePayload = {
     systemInstruction: {
       parts: [{ text: buildSystemInstruction() }],
     },
@@ -143,10 +143,15 @@ module.exports = async function handler(req, res) {
     },
   };
 
+  const groundedPayload = {
+    ...basePayload,
+    tools: [{ google_search: {} }],
+  };
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-  try {
+  async function postGemini(payload) {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
@@ -156,8 +161,17 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
-
     const data = await response.json().catch(() => ({}));
+    return { response, data };
+  }
+
+  try {
+    let { response, data } = await postGemini(groundedPayload);
+
+    // Fallback without Google Search tool if the model/key rejects tool grounding
+    if (!response.ok && response.status === 400) {
+      ({ response, data } = await postGemini(basePayload));
+    }
 
     if (!response.ok) {
       const mapped = mapGeminiError(response.status, data);
