@@ -168,8 +168,8 @@ module.exports = async function handler(req, res) {
   try {
     let { response, data } = await postGemini(groundedPayload);
 
-    // Fallback without Google Search tool if the model/key rejects tool grounding
-    if (!response.ok && response.status === 400) {
+    // Fallback without Google Search tool if the model/key rejects or rate-limits tool grounding
+    if (!response.ok && (response.status === 400 || response.status === 403 || response.status === 429)) {
       ({ response, data } = await postGemini(basePayload));
     }
 
