@@ -1,0 +1,8 @@
+{
+  "name": "lumina-ai-chatbot",
+  "version": "1.0.0",
+  "description": "Lumina AI — A modern ChatGPT-style AI chatbot powered by Google Gemini and Vercel Serverless Functions.",
+  "scripts": {
+    "dev": "node test-local.js"
+  }
+}

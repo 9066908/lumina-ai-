@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Lumina AI — A fast, modern AI chatbot powered by Google Gemini." />
+  <title>Lumina AI — Intelligent Chat Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310a37f'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M16 6l2.4 7.6L26 16l-7.6 2.4L16 26l-2.4-7.6L6 16l7.6-2.4z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile backdrop for drawer -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar (ChatGPT-style) -->
+    <aside id="sidebar" class="sidebar" aria-label="Chat history and controls">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+              <defs>
+                <linearGradient id="luminaGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#10a37f" />
+                  <stop offset="100%" stop-color="#0ea5e9" />
+                </linearGradient>
+              </defs>
+              <rect width="32" height="32" rx="9" fill="url(#luminaGrad)" />
+              <path d="M16 6.5l2.3 7.2 7.2 2.3-7.2 2.3-2.3 7.2-2.3-7.2-7.2-2.3 7.2-2.3z" fill="#ffffff" />
+            </svg>
+          </span>
+          <span class="brand-name">Lumina AI</span>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar" title="Close sidebar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="newChatBtn" class="new-chat-btn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>New chat</span>
+        </button>
+      </div>
+
+      <div class="history-section">
+        <div class="history-label">Recent chats</div>
+        <ul id="historyList" class="history-list" aria-label="Saved conversations"></ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="apiStatusPill" class="status-pill" title="Backend API status">
+          <span class="status-dot"></span>
+          <span id="apiStatusText">Checking AI status…</span>
+        </div>
+        <button id="clearAllBtn" class="sidebar-footer-btn" type="button" title="Delete all chat history">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+          </svg>
+          <span>Clear all history</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn" type="button" aria-label="Open chat history" title="Open sidebar">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div class="topbar-title-group">
+            <h1 id="chatTitle" class="topbar-title">Lumina AI</h1>
+            <span id="modelBadge" class="model-badge">Gemini</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="clearChatBtn" class="ghost-btn" type="button" title="Clear current conversation">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18" />
+              <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            </svg>
+            <span class="hide-xs">Clear chat</span>
+          </button>
+
+          <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle light or dark mode" title="Toggle theme">
+            <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg id="themeIconMoon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="chatContainer" class="chat-container" aria-live="polite">
+        <!-- Welcome Screen -->
+        <section id="welcomeScreen" class="welcome-screen">
+          <div class="welcome-logo" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="52" height="52" fill="none">
+              <defs>
+                <linearGradient id="welcomeGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#10a37f" />
+                  <stop offset="100%" stop-color="#0ea5e9" />
+                </linearGradient>
+              </defs>
+              <rect width="48" height="48" rx="14" fill="url(#welcomeGrad)" />
+              <path d="M24 10l3.5 10.5L38 24l-10.5 3.5L24 38l-3.5-10.5L10 24l10.5-3.5z" fill="#ffffff" />
+            </svg>
+          </div>
+          <h2 class="welcome-heading">Welcome to Lumina AI</h2>
+          <p class="welcome-subtext">
+            Ask anything — from coding and writing to brainstorming, math, and everyday questions.
+          </p>
+
+          <div class="starter-grid">
+            <button class="starter-card" type="button" data-prompt="Explain quantum computing in simple terms with a real-world analogy.">
+              <span class="starter-title">Explain a concept</span>
+              <span class="starter-desc">Quantum computing in simple terms</span>
+            </button>
+            <button class="starter-card" type="button" data-prompt="Write a clean JavaScript function to debounce search input and explain how it works.">
+              <span class="starter-title">Write &amp; explain code</span>
+              <span class="starter-desc">JavaScript debounce function</span>
+            </button>
+            <button class="starter-card" type="button" data-prompt="Plan a balanced 3-day itinerary for a first-time visitor to Tokyo.">
+              <span class="starter-title">Plan a trip</span>
+              <span class="starter-desc">3-day Tokyo travel itinerary</span>
+            </button>
+            <button class="starter-card" type="button" data-prompt="Draft a polite, concise follow-up email after a job interview.">
+              <span class="starter-title">Draft writing</span>
+              <span class="starter-desc">Post-interview follow-up email</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Messages List -->
+        <div id="messagesList" class="messages-list hidden"></div>
+      </main>
+
+      <!-- Composer -->
+      <footer class="composer-wrapper">
+        <form id="chatForm" class="composer-box" novalidate>
+          <textarea
+            id="messageInput"
+            class="composer-input"
+            rows="1"
+            maxlength="4000"
+            placeholder="Message Lumina AI..."
+            aria-label="Message Lumina AI"
+          ></textarea>
+          <button id="sendBtn" class="send-btn" type="submit" disabled aria-label="Send message" title="Send message (Enter)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5" />
+              <polyline points="5 12 12 5 19 12" />
+            </svg>
+          </button>
+        </form>
+        <p class="composer-hint">
+          Press <kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for a new line. Lumina AI can make mistakes.
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
