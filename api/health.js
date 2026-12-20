@@ -1,5 +1,5 @@
 const PLACEHOLDER_KEYS = new Set(["", "your_gemini_api_key_here", "YOUR_GEMINI_API_KEY"]);
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") {

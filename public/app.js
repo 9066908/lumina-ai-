@@ -357,7 +357,7 @@
   function renderMessages() {
     const chat = getActiveChat();
     const messages = chat ? chat.messages : [];
-    chatTitle.textContent = chat?.title && chat.title !== "New chat" ? chat.title : "Lumina AI";
+    chatTitle.textContent = chat?.title && chat.title !== "New chat" ? chat.title : "Ravi AI";
 
     messagesList.innerHTML = "";
     if (messages.length === 0) {
@@ -394,7 +394,7 @@
 
     const wrap = document.createElement("div");
     wrap.className = "message-body-wrap";
-    wrap.innerHTML = `<div class="typing-dots" aria-label="Lumina AI is typing"><span></span><span></span><span></span></div>`;
+    wrap.innerHTML = `<div class="typing-dots" aria-label="Ravi AI is typing"><span></span><span></span><span></span></div>`;
     row.appendChild(wrap);
 
     messagesList.appendChild(row);

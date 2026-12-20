@@ -1,11 +1,11 @@
 const PLACEHOLDER_KEYS = new Set(["", "your_gemini_api_key_here", "YOUR_GEMINI_API_KEY"]);
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_HISTORY_MESSAGES = 20;
 const REQUEST_TIMEOUT_MS = 25000;
 
 const SYSTEM_INSTRUCTION = [
-  "You are Lumina AI, a helpful, intelligent, accurate, and friendly AI assistant.",
+  "You are Ravi AI, a helpful, intelligent, accurate, and friendly AI assistant.",
   "Provide clear, well-structured responses using clean Markdown (headings, bullet lists, bold text, and fenced code blocks with language tags) when helpful.",
   "Be concise for simple questions and thorough for complex ones."
 ].join(" ");
